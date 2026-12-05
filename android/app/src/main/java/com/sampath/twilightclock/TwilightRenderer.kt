@@ -58,7 +58,7 @@ object TwilightRenderer {
         drawSwoosh(canvas, w, h)
         drawBranch(canvas, w, h, u)
         drawRoof(canvas, w, h)
-        drawClock(canvas, w, h, now, use24h, u)
+        drawClock(canvas, w, h, now, use24h, u, showSeconds)
         canvas.restore()
     }
 
@@ -190,7 +190,7 @@ object TwilightRenderer {
         canvas.drawRect(RectF(w * 0.315f, h * 0.925f, w * 0.42f, h), win)
     }
 
-    private fun drawClock(canvas: Canvas, w: Float, h: Float, now: Calendar, use24h: Boolean, u: Float) {
+    private fun drawClock(canvas: Canvas, w: Float, h: Float, now: Calendar, use24h: Boolean, u: Float, showSeconds: Boolean = false) {
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = cream; typeface = serif }
         var hour = now.get(Calendar.HOUR_OF_DAY)
         val ampm = if (hour >= 12) "PM" else "AM"
