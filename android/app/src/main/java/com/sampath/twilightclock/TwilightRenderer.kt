@@ -22,13 +22,13 @@ object TwilightRenderer {
     private val serif = Typeface.create("serif", Typeface.BOLD)
     private val script = Typeface.create("cursive", Typeface.BOLD)
 
-    fun renderBitmap(width: Int, height: Int, use24h: Boolean = false): Bitmap {
+    fun renderBitmap(width: Int, height: Int, use24h: Boolean = false, bg: Bitmap? = null): Bitmap {
         val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        draw(Canvas(bmp), width.toFloat(), height.toFloat(), Calendar.getInstance(), use24h)
+        draw(Canvas(bmp), width.toFloat(), height.toFloat(), Calendar.getInstance(), use24h, bg = bg)
         return bmp
     }
 
-    fun draw(canvas: Canvas, w: Float, h: Float, now: Calendar, use24h: Boolean) {
+    fun draw(canvas: Canvas, w: Float, h: Float, now: Calendar, use24h: Boolean, bg: Bitmap? = null, showSeconds: Boolean = false) {
         val u = w / 1000f // unit scale, design is authored on a 1000-wide canvas
 
         // Rounded frame + sky gradient
@@ -47,6 +47,8 @@ object TwilightRenderer {
                 Shader.TileMode.CLAMP
             )
         }
+        if (bg != null) drawPhotoCover(canvas, bg, frame)
+        if (bg != null) sky.alpha = 165
         canvas.drawRect(frame, sky)
 
         drawClouds(canvas, w, h, u)
@@ -58,6 +60,17 @@ object TwilightRenderer {
         drawRoof(canvas, w, h)
         drawClock(canvas, w, h, now, use24h, u)
         canvas.restore()
+    }
+
+    /** Centre-crop a photo to fill the frame (like a wallpaper). */
+    private fun drawPhotoCover(canvas: Canvas, bg: Bitmap, frame: RectF) {
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val scale = maxOf(frame.width() / bg.width, frame.height() / bg.height)
+        val dw = bg.width * scale
+        val dh = bg.height * scale
+        val left = frame.left + (frame.width() - dw) / 2f
+        val top = frame.top + (frame.height() - dh) / 2f
+        canvas.drawBitmap(bg, null, RectF(left, top, left + dw, top + dh), paint)
     }
 
     private fun drawClouds(canvas: Canvas, w: Float, h: Float, u: Float) {
@@ -197,6 +210,14 @@ object TwilightRenderer {
         text.textSize = w * 0.185f
         val minStr = now.get(Calendar.MINUTE).toString().padStart(2, '0')
         canvas.drawText(minStr, w * 0.435f, h * 0.685f, text)
+
+        if (showSeconds) {
+            val sp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = cream; typeface = script; textSize = w * 0.045f; alpha = 210
+            }
+            val secStr = ":" + now.get(Calendar.SECOND).toString().padStart(2, '0')
+            canvas.drawText(secStr, w * 0.435f + text.measureText(minStr) + w * 0.012f, h * 0.685f, sp)
+        }
 
         // Date, right side — "Sat, Dec 06" + line / heart / line
         val days = arrayOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")

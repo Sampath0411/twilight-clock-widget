@@ -13,7 +13,10 @@ class TwilightWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         for (id in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.widget_twilight)
-            views.setImageViewBitmap(R.id.widget_image, TwilightRenderer.renderBitmap(900, 700))
+            views.setImageViewBitmap(
+                R.id.widget_image,
+                TwilightRenderer.renderBitmap(900, 700, bg = PhotoStore.load(context))
+            )
 
             val open = PendingIntent.getActivity(
                 context, 0,

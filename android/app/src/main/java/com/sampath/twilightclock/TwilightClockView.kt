@@ -53,7 +53,10 @@ class TwilightClockView @JvmOverloads constructor(
         val top = (height - cardH) / 2f
         canvas.save()
         canvas.translate(margin, top)
-        TwilightRenderer.draw(canvas, cardW, cardH, Calendar.getInstance(), use24h)
+        TwilightRenderer.draw(
+            canvas, cardW, cardH, Calendar.getInstance(), use24h,
+            bg = PhotoStore.load(context), showSeconds = true
+        )
         canvas.restore()
     }
 }
