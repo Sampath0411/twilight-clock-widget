@@ -27,3 +27,23 @@ python3 -m http.server 8000
 - `index.html` — layout (sky, moon, sparkles, branch, clock, date)
 - `style.css` — twilight gradient, typography (Cormorant Garamond + Caveat), layout
 - `script.js` — live clock/date logic + procedurally scattered bougainvillea flowers
+
+## Native Android app (`android/`)
+Real native app — Kotlin, custom Canvas rendering, **no Flutter, no WebView**. The same twilight scene is drawn natively by `TwilightRenderer.kt` and shared by both surfaces:
+
+- **App** — full-screen live clock, updates every second, tap toggles 12h / 24h
+- **Home-screen widget** — `TwilightWidgetProvider` renders the scene to a bitmap; add it from your launcher's widget picker ("Twilight Clock")
+
+### Get the APK (no Android Studio needed)
+Every push that touches `android/` runs the **Build Android APK** GitHub Action:
+repo **Actions tab → latest run → Artifacts → `twilight-clock-debug-apk`** — download, install on your phone (allow "install unknown apps" once).
+
+### Build locally
+Open the `android/` folder in Android Studio, or:
+
+```bash
+gradle -p android assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+Package: `com.sampath.twilightclock` · minSdk 26 · targetSdk 35 · Kotlin 2.0 / AGP 8.5
